@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KONG MISOON의 포트폴리오</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <header id="header">
+    <nav aria-label="주 메뉴">
+      <a class="logo" href="#hero">KONG MISOON</a>
+      <button type="button" id="theme-toggle" aria-label="다크 모드 전환">◐</button>
+      <button type="button" id="menu-toggle" aria-label="메뉴 열기" aria-controls="menu" aria-expanded="false">☰</button>
+      <ul id="menu">
+        <li><a href="#about">소개</a></li>
+        <li><a href="#skills">기술</a></li>
+        <li><a href="#projects">프로젝트</a></li>
+        <li><a href="#contact">연락</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section id="hero" aria-labelledby="hero-title">
+      <p>안녕하세요!</p>
+      <h1 id="hero-title">저는 KONG MISOON입니다.</h1>
+      <p>요리, 건강, 여행, 독서로 하루를 채웁니다.</p>
+      <a href="#projects">프로젝트 보기</a>
+      <a href="#contact">연락하기</a>
+    </section>
+
+    <section id="about" aria-labelledby="about-title">
+      <h2 id="about-title">About</h2>
+      <img src="images/profile.svg" alt="KONG MISOON의 프로필 자리 표시 그림" width="200" height="200">
+      <article>
+        <h3>요리</h3>
+        <p>직접 만든 한 끼로 하루를 챙깁니다.</p>
+      </article>
+      <article>
+        <h3>건강</h3>
+        <p>꾸준히 움직이며 몸과 마음을 돌봅니다.</p>
+      </article>
+      <article>
+        <h3>여행</h3>
+        <p>낯선 길을 걸으며 시야를 넓힙니다.</p>
+      </article>
+      <article>
+        <h3>독서</h3>
+        <p>책을 읽으며 생각을 정리합니다.</p>
+      </article>
+    </section>
+
+    <section id="skills" aria-labelledby="skills-title">
+      <h2 id="skills-title">Skills</h2>
+      <ul>
+        <li>HTML</li>
+        <li>CSS</li>
+        <li>JavaScript</li>
+      </ul>
+    </section>
+
+    <section id="projects" aria-labelledby="projects-title">
+      <h2 id="projects-title">Projects</h2>
+      <!-- main.js가 GitHub API 결과를 여기에 그립니다. -->
+      <div id="project-list" aria-live="polite"></div>
+    </section>
+
+    <section id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Contact</h2>
+      <form id="contact-form" novalidate>
+        <label for="name">이름</label>
+        <input type="text" id="name" name="name" autocomplete="name" required aria-describedby="name-error">
+        <p class="error" id="name-error"></p>
+
+        <label for="email">이메일</label>
+        <input type="email" id="email" name="email" autocomplete="email" required aria-describedby="email-error">
+        <p class="error" id="email-error"></p>
+
+        <label for="message">메시지</label>
+        <textarea id="message" name="message" rows="5" required aria-describedby="message-error"></textarea>
+        <p class="error" id="message-error"></p>
+
+        <button type="submit">보내기</button>
+        <p class="notice">연습용 폼이라 실제로 전송되지는 않습니다.</p>
+        <p id="form-success" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <button type="button" id="to-top" aria-label="맨 위로">↑</button>
+
+  <footer>
+    <p>© 2026 KONG MISOON</p>
+    <a href="https://github.com/kongmisoon" target="_blank" rel="noopener">GitHub</a>
+  </footer>
+</body>
+</html>
