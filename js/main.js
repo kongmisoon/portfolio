@@ -1,195 +1,408 @@
-// 흐름: 이벤트 → 상태 변경 → 화면 업데이트
+// ==========================================================
+// 흐름: 사용자 이벤트 -> 상태 변경 -> render 함수가 DOM 갱신
+// 상태는 아래 4곳에 있다: themeState, archiveState, projectState, formState
+// ==========================================================
 
-const NAV_THRESHOLD = 60;      // 이 값 이상 스크롤하면 네비게이션 색 변경
-const TOP_THRESHOLD = 300;     // 이 값 이상 스크롤하면 맨 위로 버튼 표시
-const REVEAL_THRESHOLD = 0.2;  // 요소가 20% 보이면 나타남
+// ----- 설정값 (README에도 명시) -----
+const GITHUB_USER = 'Kongmisoon';
+const NAV_SCROLL_THRESHOLD = 60;    // px: 이상이면 내비 배경 변경
+const SCROLL_TOP_THRESHOLD = 300;   // px: 이상이면 맨 위 버튼 표시
+const REVEAL_THRESHOLD = 0.2;       // Intersection Observer
 
+// ----- 공통 도구 -----
 const root = document.documentElement;
-const header = document.querySelector('#header');
-const menu = document.querySelector('#menu');
-const menuToggle = document.querySelector('#menu-toggle');
-const themeToggle = document.querySelector('#theme-toggle');
-const topButton = document.querySelector('#to-top');
+root.classList.add('js');
 
-const state = {
-  menuOpen: false,
-  theme: localStorage.getItem('theme') === 'dark' ? 'dark' : 'light',
+const $ = (selector, scope = document) => scope.querySelector(selector);
+const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const escapeHTML = (value = '') =>
+  String(value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+// ==========================================================
+// 1. 다크 모드: 이벤트(click) -> themeState -> renderTheme
+// ==========================================================
+const themeToggle = $('.theme-toggle');
+const themeLabel = $('.theme-toggle-label');
+const plate = document.createElement('div');
+plate.className = 'plate';
+plate.setAttribute('aria-hidden', 'true');
+document.body.append(plate);
+
+const readSavedTheme = () => {
+  try {
+    const saved = localStorage.getItem('theme');
+    return saved === 'light' || saved === 'dark' ? saved : null;
+  } catch {
+    return null;
+  }
 };
+const systemTheme = () => (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
-// ===== 1. 햄버거 메뉴 =====
-const renderMenu = () => {
-  const { menuOpen } = state;
-  menu.classList.toggle('active', menuOpen);
-  menuToggle.setAttribute('aria-expanded', String(menuOpen));
-  menuToggle.setAttribute('aria-label', menuOpen ? '메뉴 닫기' : '메뉴 열기');
-};
+const themeState = { theme: readSavedTheme() ?? systemTheme() };
 
-menuToggle.addEventListener('click', () => {
-  state.menuOpen = !state.menuOpen;
-  renderMenu();
-});
-
-// ===== 2. 부드러운 스크롤 =====
-document.querySelectorAll('a[href^="#"]').forEach((link) => {
-  link.addEventListener('click', (event) => {
-    const target = document.querySelector(link.getAttribute('href'));
-    if (!target) return;
-
-    event.preventDefault();
-    state.menuOpen = false;
-    renderMenu();
-    target.scrollIntoView({ behavior: 'smooth' });
-  });
-});
-
-// ===== 3, 4. 스크롤에 따른 네비게이션과 맨 위로 버튼 =====
-const renderScroll = () => {
-  const { scrollY } = window;
-  header.classList.toggle('scrolled', scrollY >= NAV_THRESHOLD);
-  topButton.classList.toggle('show', scrollY >= TOP_THRESHOLD);
-};
-
-window.addEventListener('scroll', renderScroll);
-
-topButton.addEventListener('click', () => {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-});
-
-// ===== 5. 다크 모드 =====
 const renderTheme = () => {
-  const { theme } = state;
+  const { theme } = themeState;
   root.dataset.theme = theme;
   themeToggle.setAttribute('aria-pressed', String(theme === 'dark'));
+  themeLabel.textContent = theme === 'dark' ? '라이트 모드' : '다크 모드';
+};
+
+// 판이 화면을 덮는 순간(350ms)에 상태를 화면에 반영한다
+const sweepThen = (apply) => {
+  if (prefersReducedMotion) {
+    apply();
+    return;
+  }
+  plate.classList.remove('sweep');
+  void plate.offsetWidth; // 애니메이션 재시작
+  plate.classList.add('sweep');
+  setTimeout(apply, 350);
 };
 
 themeToggle.addEventListener('click', () => {
-  state.theme = state.theme === 'dark' ? 'light' : 'dark';
-  localStorage.setItem('theme', state.theme);
-  renderTheme();
+  themeState.theme = themeState.theme === 'dark' ? 'light' : 'dark';
+  try { localStorage.setItem('theme', themeState.theme); } catch { /* 저장 실패는 무시 */ }
+  sweepThen(renderTheme);
+});
+renderTheme();
+
+// ==========================================================
+// 2. 내비게이션: 햄버거, 부드러운 스크롤, 스크롤 반응
+// ==========================================================
+const header = $('.site-header');
+const navToggle = $('.nav-toggle');
+const navMenu = $('#nav-menu');
+const scrollTopBtn = $('.scroll-top');
+
+const setMenu = (open) => {
+  navMenu.classList.toggle('active', open);
+  navToggle.classList.toggle('active', open);
+  navToggle.setAttribute('aria-expanded', String(open));
+  navToggle.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+};
+
+navToggle.addEventListener('click', () => setMenu(!navMenu.classList.contains('active')));
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') setMenu(false);
 });
 
-// ===== 6. 스크롤 애니메이션 =====
-const observer = new IntersectionObserver(
-  (entries) => {
+$$('a[href^="#"]').forEach((link) => {
+  link.addEventListener('click', (event) => {
+    const id = link.getAttribute('href');
+    const target = id === '#top' ? document.body : $(id);
+    if (!target) return;
+    event.preventDefault();
+    setMenu(false);
+    target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+  });
+});
+
+const onScroll = () => {
+  const { scrollY } = window;
+  header.classList.toggle('scrolled', scrollY >= NAV_SCROLL_THRESHOLD);
+  scrollTopBtn.classList.toggle('visible', scrollY >= SCROLL_TOP_THRESHOLD);
+};
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
+
+scrollTopBtn.addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+});
+
+// ==========================================================
+// 3. Hero: 마우스를 따라 두 잉크의 겹침이 움직인다
+// ==========================================================
+const hero = $('.hero');
+const heroTitle = $('.hero-title');
+
+if (!prefersReducedMotion) {
+  hero.addEventListener('pointermove', (event) => {
+    const { innerWidth, innerHeight } = window;
+    heroTitle.style.setProperty('--mx', ((event.clientX / innerWidth - 0.5) * 36).toFixed(1));
+    heroTitle.style.setProperty('--my', ((event.clientY / innerHeight - 0.5) * 24).toFixed(1));
+  });
+  hero.addEventListener('pointerleave', () => {
+    heroTitle.style.setProperty('--mx', 6);
+    heroTitle.style.setProperty('--my', 4);
+  });
+}
+
+// ==========================================================
+// 4. 스크롤 애니메이션 (Intersection Observer)
+// ==========================================================
+const revealTargets = $$('.reveal');
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver((entries, obs) => {
     entries.forEach(({ isIntersecting, target }) => {
       if (!isIntersecting) return;
-      target.classList.add('visible');
-      // 애니메이션이 끝나면 클래스를 지워 원래 hover 효과만 남김
-      target.addEventListener('transitionend', () => target.classList.remove('reveal', 'visible'), { once: true });
-      observer.unobserve(target); // 한 번 나타나면 관찰 종료
+      target.classList.add('is-visible');
+      obs.unobserve(target);
     });
+  }, { threshold: REVEAL_THRESHOLD });
+  revealTargets.forEach((el) => observer.observe(el));
+} else {
+  revealTargets.forEach((el) => el.classList.add('is-visible'));
+}
+
+// ==========================================================
+// 5. Archive 필터: 클릭 -> archiveState.category -> renderArchive
+// ==========================================================
+const archiveFilters = $('#archive-filters');
+const archiveList = $('#archive-list');
+const archiveCount = $('#archive-count');
+const archiveState = { category: 'all' };
+
+const categoryLabel = (id) => CATEGORIES.find((c) => c.id === id)?.label ?? id;
+
+const archiveCardHTML = ({ category, date, title, summary, tags, image, imageAlt }) => `
+  <article class="archive-card" data-category="${escapeHTML(category)}">
+    <div class="archive-thumb">
+      ${image
+        ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(imageAlt ?? title)}" loading="lazy">`
+        : '<div class="archive-art" aria-hidden="true"></div>'}
+      <div class="archive-thumb-text">
+        <span class="archive-cat">${escapeHTML(categoryLabel(category))}</span>
+        <h3>${escapeHTML(title)}</h3>
+      </div>
+    </div>
+    <div class="archive-body">
+      <time>${escapeHTML(date)}</time>
+      <p>${escapeHTML(summary)}</p>
+      <ul class="tag-list">
+        ${tags.map((tag) => `<li class="tag">#${escapeHTML(tag)}</li>`).join('')}
+      </ul>
+    </div>
+  </article>`;
+
+const renderArchive = () => {
+  const { category } = archiveState;
+
+  archiveFilters.innerHTML = CATEGORIES.map(({ id, label }) => {
+    const count = id === 'all' ? ARCHIVE_ENTRIES.length : ARCHIVE_ENTRIES.filter((e) => e.category === id).length;
+    return `<button class="filter-btn" type="button" data-category="${id}" aria-pressed="${id === category}">${label} ${count}</button>`;
+  }).join('');
+
+  const visible = category === 'all'
+    ? ARCHIVE_ENTRIES
+    : ARCHIVE_ENTRIES.filter((entry) => entry.category === category);
+
+  archiveCount.textContent = `${categoryLabel(category)} 기록 ${visible.length}개`;
+  archiveList.innerHTML = visible.length
+    ? visible.map(archiveCardHTML).join('')
+    : `<div class="state-box"><h3>해당 분야의 기록이 아직 없습니다</h3><p>다른 분야를 선택하거나, 새 기록이 올라올 때까지 기다려 주세요.</p></div>`;
+};
+
+archiveFilters.addEventListener('click', (event) => {
+  const button = event.target.closest('.filter-btn');
+  if (!button) return;
+  archiveState.category = button.dataset.category;
+  renderArchive();
+  $(`.filter-btn[data-category="${archiveState.category}"]`, archiveFilters)?.focus();
+});
+renderArchive();
+
+// 사진 출처 (CC BY, CC BY-SA 라이선스는 작가와 라이선스 표기가 필요하다)
+const creditsList = $('#credits-list');
+creditsList.innerHTML = ARCHIVE_ENTRIES
+  .filter(({ credit }) => credit)
+  .map(({ title, credit: { author, license, url } }) => `
+    <li>
+      <span>${escapeHTML(title)}</span>
+      <a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(author)}, ${escapeHTML(license)}</a>
+    </li>`)
+  .join('');
+
+// ==========================================================
+// 6. Projects: fetch -> projectState.status -> renderProjects
+//    status: loading | success | error | empty
+// ==========================================================
+const projectArea = $('#project-area');
+const projectFilters = $('#project-filters');
+const projectState = { status: 'loading', repos: [], language: 'all', message: '' };
+
+const ALL = 'all';
+const NO_LANGUAGE = '기타';
+const langOf = ({ language }) => language ?? NO_LANGUAGE;
+const formatDate = (iso) => new Date(iso).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
+
+const projectCardHTML = (repo) => {
+  const { name, description, html_url, stargazers_count, updated_at } = repo;
+  const lang = langOf(repo);
+  const langClass = `lang-${lang.toLowerCase().replace(/[^a-z]/g, '') || 'other'}`;
+  return `
+    <article class="project-card ${langClass}">
+      <h3><a href="${escapeHTML(html_url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(name)}</a></h3>
+      <p>${description ? escapeHTML(description) : '설명이 아직 없습니다.'}</p>
+      <div class="project-meta">
+        <span><strong>${escapeHTML(lang)}</strong></span>
+        <span>별 ${stargazers_count}</span>
+        <span>${formatDate(updated_at)} 업데이트</span>
+      </div>
+    </article>`;
+};
+
+const renderProjectFilters = () => {
+  const { status, repos, language } = projectState;
+  if (status !== 'success') {
+    projectFilters.innerHTML = '';
+    return;
+  }
+  const languages = [ALL, ...new Set(repos.map(langOf))];
+  projectFilters.innerHTML = languages.map((lang) => {
+    const label = lang === ALL ? '전체' : lang;
+    return `<button class="filter-btn" type="button" data-language="${escapeHTML(lang)}" aria-pressed="${lang === language}">${escapeHTML(label)}</button>`;
+  }).join('');
+};
+
+const renderProjects = () => {
+  const { status, repos, language, message } = projectState;
+  renderProjectFilters();
+
+  if (status === 'loading') {
+    projectArea.innerHTML = `
+      <div class="state-box" role="status">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>프로젝트를 불러오는 중...</p>
+      </div>`;
+    return;
+  }
+
+  if (status === 'error') {
+    projectArea.innerHTML = `
+      <div class="state-box" role="alert">
+        <h3>프로젝트를 불러올 수 없습니다</h3>
+        <p>${escapeHTML(message)}</p>
+        <button class="btn btn-primary" type="button" data-action="retry">다시 시도</button>
+      </div>`;
+    return;
+  }
+
+  if (status === 'empty') {
+    projectArea.innerHTML = `
+      <div class="state-box">
+        <h3>표시할 프로젝트가 없습니다</h3>
+        <p>GitHub에 공개 저장소가 올라오면 이곳에 나타납니다.</p>
+      </div>`;
+    return;
+  }
+
+  const visible = language === ALL ? repos : repos.filter((repo) => langOf(repo) === language);
+  projectArea.innerHTML = `<div class="project-grid">${visible.map(projectCardHTML).join('')}</div>`;
+};
+
+const errorMessageFor = (error) => {
+  if (error.status === 403) return 'GitHub 요청 한도(시간당 60회)에 도달했습니다. 잠시 후 다시 시도해 주세요.';
+  if (error.status === 404) return `GitHub 사용자 "${GITHUB_USER}"를 찾을 수 없습니다.`;
+  if (error.status) return `GitHub 서버 응답에 문제가 있습니다. (오류 코드 ${error.status})`;
+  return '네트워크 연결을 확인한 뒤 다시 시도해 주세요.';
+};
+
+const loadProjects = async () => {
+  projectState.status = 'loading';
+  renderProjects();
+
+  try {
+    const response = await fetch(`https://api.github.com/users/${GITHUB_USER}/repos?sort=updated&per_page=30`);
+    if (!response.ok) {
+      const error = new Error(`HTTP ${response.status}`);
+      error.status = response.status;
+      throw error;
+    }
+    const data = await response.json();
+    projectState.repos = data.filter(({ fork }) => !fork);
+    projectState.language = ALL;
+    projectState.status = projectState.repos.length ? 'success' : 'empty';
+  } catch (error) {
+    projectState.status = 'error';
+    projectState.message = errorMessageFor(error);
+  }
+  renderProjects();
+};
+
+projectArea.addEventListener('click', (event) => {
+  if (event.target.closest('[data-action="retry"]')) loadProjects();
+});
+projectFilters.addEventListener('click', (event) => {
+  const button = event.target.closest('.filter-btn');
+  if (!button) return;
+  projectState.language = button.dataset.language;
+  renderProjects();
+  [...projectFilters.querySelectorAll('.filter-btn')].find((b) => b.dataset.language === projectState.language)?.focus();
+});
+loadProjects();
+
+// ==========================================================
+// 7. 폼: 입력(input/blur/submit) -> formState.errors -> renderFormErrors
+// ==========================================================
+const form = $('#contact-form');
+const successMessage = $('#form-success');
+const fieldNames = ['name', 'email', 'message'];
+
+const validators = {
+  name: (value) => (value.trim() ? '' : '이름을 입력해 주세요.'),
+  email: (value) => {
+    if (!value.trim()) return '이메일을 입력해 주세요.';
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim()) ? '' : '이메일 형식이 올바르지 않습니다. 예: name@example.com';
   },
-  { threshold: REVEAL_THRESHOLD }
-);
+  message: (value) => (value.trim().length >= 10 ? '' : '메시지는 10자 이상 입력해 주세요.'),
+};
 
-// 키가 큰 섹션 전체는 20%가 한 화면에 안 들어올 수 있어, 작은 요소를 관찰
-document
-  .querySelectorAll('section h2, #about img, #about article, #skills ul, #contact-form')
-  .forEach((element) => {
-    element.classList.add('reveal');
-    observer.observe(element);
+const formState = { errors: {}, touched: new Set(), submitted: false };
+
+const renderFormErrors = () => {
+  fieldNames.forEach((fieldName) => {
+    const input = form.elements[fieldName];
+    const errorEl = $(`#${fieldName}-error`);
+    const error = formState.errors[fieldName] ?? '';
+    errorEl.textContent = error;
+    input.setAttribute('aria-invalid', String(Boolean(error)));
   });
-
-// ===== 7. 폼 유효성 검사 =====
-const form = document.querySelector('#contact-form');
-const fields = document.querySelectorAll('#contact-form input, #contact-form textarea');
-const successMessage = document.querySelector('#form-success');
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-// 값 하나를 검사해 에러 문장을 돌려줌 (정상이면 빈 문자열)
-const validate = ({ name, value }) => {
-  const text = value.trim();
-  if (!text) return '필수 입력 항목입니다.';
-  if (name === 'email' && !EMAIL_PATTERN.test(text)) return '이메일 형식이 올바르지 않습니다. (예: me@example.com)';
-  return '';
 };
 
-const renderError = (field, message) => {
-  document.querySelector(`#${field.id}-error`).textContent = message;
-  field.setAttribute('aria-invalid', String(Boolean(message)));
+const validateField = (fieldName) => {
+  formState.errors[fieldName] = validators[fieldName](form.elements[fieldName].value);
 };
 
-fields.forEach((field) => {
-  field.addEventListener('input', () => {
+fieldNames.forEach((fieldName) => {
+  const input = form.elements[fieldName];
+  input.addEventListener('input', () => {
     successMessage.textContent = '';
-    // 이미 에러가 보이는 칸만 입력 중에 다시 검사
-    if (field.getAttribute('aria-invalid') === 'true') renderError(field, validate(field));
+    if (formState.submitted || formState.touched.has(fieldName)) {
+      validateField(fieldName);
+      renderFormErrors();
+    }
+  });
+  input.addEventListener('blur', () => {
+    formState.touched.add(fieldName);
+    validateField(fieldName);
+    renderFormErrors();
   });
 });
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  successMessage.textContent = '';
+  formState.submitted = true;
+  fieldNames.forEach(validateField);
+  renderFormErrors();
 
-  const results = [...fields].map((field) => ({ field, message: validate(field) }));
-  results.forEach(({ field, message }) => renderError(field, message));
-
-  const invalid = results.filter(({ message }) => message);
-  if (invalid.length > 0) {
-    invalid[0].field.focus();
+  const firstInvalid = fieldNames.find((fieldName) => formState.errors[fieldName]);
+  if (firstInvalid) {
+    form.elements[firstInvalid].focus();
+    successMessage.textContent = '';
     return;
   }
 
+  // 데모: 실제 전송은 하지 않는다. (보너스: Formspree/EmailJS 연동 가능)
+  const { name } = Object.fromEntries(new FormData(form));
+  successMessage.textContent = `${name}님, 입력이 확인되었습니다. 지금은 데모 폼이라 실제로 전송되지는 않습니다.`;
   form.reset();
-  successMessage.textContent = '입력이 확인되었습니다. 감사합니다!';
+  formState.errors = {};
+  formState.touched.clear();
+  formState.submitted = false;
+  renderFormErrors();
 });
 
-// ===== 8. GitHub 저장소 (loading → success / empty / error) =====
-const REPOS_URL = 'https://api.github.com/users/kongmisoon/repos?sort=updated&per_page=100';
-const projectList = document.querySelector('#project-list');
-const projects = { status: 'loading', repos: [] };
-
-// API에서 받은 글자가 HTML 태그로 해석되지 않게 바꿈
-const escapeHtml = (text) =>
-  String(text).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
-
-const createCard = ({ name, description, language, stargazers_count: stars, html_url: url }) => `
-  <article>
-    <h3><a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(name)}</a></h3>
-    <p>${escapeHtml(description ?? '설명이 없습니다.')}</p>
-    <p class="meta">${escapeHtml(language ?? '언어 정보 없음')} · ★ ${stars}</p>
-  </article>`;
-
-const views = {
-  loading: () => '<div class="status"><div class="spinner"></div><p>로딩 중...</p></div>',
-  error: () => `
-    <div class="status">
-      <p>프로젝트를 불러올 수 없습니다.</p>
-      <button type="button" class="retry">다시 시도</button>
-    </div>`,
-  empty: () => '<p class="status">표시할 프로젝트가 없습니다.</p>',
-  success: ({ repos }) => repos.map(createCard).join(''),
-};
-
-const renderProjects = () => {
-  projectList.innerHTML = views[projects.status](projects);
-};
-
-const loadProjects = async () => {
-  projects.status = 'loading';
-  renderProjects();
-
-  try {
-    const response = await fetch(REPOS_URL);
-    // fetch는 403, 404를 에러로 던지지 않으므로 직접 확인
-    if (!response.ok) throw new Error(`GitHub API ${response.status}`);
-
-    projects.repos = await response.json();
-    projects.status = projects.repos.length ? 'success' : 'empty';
-  } catch (error) {
-    console.warn(error);
-    projects.status = 'error';
-  }
-
-  renderProjects();
-};
-
-// 다시 시도 버튼은 나중에 생기므로 부모 요소에서 클릭을 받음
-projectList.addEventListener('click', (event) => {
-  if (event.target.closest('.retry')) loadProjects();
-});
-
-// ===== 처음 화면 =====
-renderTheme();
-renderScroll();
-loadProjects();
+// ----- 푸터 연도 -----
+$('#year').textContent = new Date().getFullYear();

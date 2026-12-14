@@ -1,99 +1,180 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="light">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>KONG MISOON의 포트폴리오</title>
+  <title>Kongmisoon | 돌봄을 배우는 사람의 포트폴리오와 아카이브</title>
+  <meta name="description" content="상담심리, 암환자 간호, 요양보호, 식품영양을 공부하며 기록을 쌓는 Kongmisoon의 포트폴리오 겸 아카이브.">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="css/style.css">
+  <script src="js/data.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
 <body>
-  <header id="header">
-    <nav aria-label="주 메뉴">
-      <a class="logo" href="#hero">KONG MISOON</a>
-      <button type="button" id="theme-toggle" aria-label="다크 모드 전환">◐</button>
-      <button type="button" id="menu-toggle" aria-label="메뉴 열기" aria-controls="menu" aria-expanded="false">☰</button>
-      <ul id="menu">
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+
+  <header class="site-header" id="top">
+    <nav class="nav" aria-label="주 메뉴">
+      <a class="logo" href="#top">Kongmisoon</a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="메뉴 열기">
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+        <span class="nav-toggle-bar"></span>
+      </button>
+
+      <ul class="nav-menu" id="nav-menu">
         <li><a href="#about">소개</a></li>
+        <li><a href="#archive">기록</a></li>
         <li><a href="#skills">기술</a></li>
         <li><a href="#projects">프로젝트</a></li>
         <li><a href="#contact">연락</a></li>
+        <li>
+          <button class="theme-toggle" type="button" aria-pressed="false">
+            <span class="theme-toggle-icon" aria-hidden="true"></span>
+            <span class="theme-toggle-label">다크 모드</span>
+          </button>
+        </li>
       </ul>
     </nav>
   </header>
 
-  <main>
-    <section id="hero" aria-labelledby="hero-title">
-      <p>안녕하세요!</p>
-      <h1 id="hero-title">저는 KONG MISOON입니다.</h1>
-      <p>요리, 건강, 여행, 독서로 하루를 채웁니다.</p>
-      <a href="#projects">프로젝트 보기</a>
-      <a href="#contact">연락하기</a>
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-inner">
+        <h1 class="hero-title" id="hero-title" aria-label="Kongmisoon">
+          <span class="ink ink-a">Kongmisoon</span>
+          <span class="ink ink-b" aria-hidden="true">Kongmisoon</span>
+        </h1>
+        <p class="hero-lead">마음과 몸, 식탁을 함께 돌보는 법을 배우는 사람</p>
+        <p class="hero-sub">상담심리, 암환자 간호, 요양보호, 식품영양을 공부하며 배운 것을 정리해 둡니다.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#archive">기록 보기</a>
+          <a class="btn btn-secondary" href="#contact">연락하기</a>
+        </div>
+      </div>
     </section>
 
-    <section id="about" aria-labelledby="about-title">
-      <h2 id="about-title">About</h2>
-      <img src="images/profile.svg" alt="KONG MISOON의 프로필 자리 표시 그림" width="200" height="200">
-      <article>
-        <h3>요리</h3>
-        <p>직접 만든 한 끼로 하루를 챙깁니다.</p>
-      </article>
-      <article>
-        <h3>건강</h3>
-        <p>꾸준히 움직이며 몸과 마음을 돌봅니다.</p>
-      </article>
-      <article>
-        <h3>여행</h3>
-        <p>낯선 길을 걸으며 시야를 넓힙니다.</p>
-      </article>
-      <article>
-        <h3>독서</h3>
-        <p>책을 읽으며 생각을 정리합니다.</p>
-      </article>
+    <!-- About -->
+    <section class="section" id="about" aria-labelledby="about-title">
+      <div class="section-inner about-grid">
+        <figure class="about-figure reveal">
+          <img src="images/profile.svg" width="480" height="560"
+               alt="초록과 코랄 두 잉크가 겹쳐 하나의 둥근 형태를 이루는 추상 일러스트. 사진으로 교체될 프로필 자리입니다.">
+        </figure>
+        <div class="about-text reveal">
+          <h2 id="about-title">듣고, 살피고, 차리는 일을 배웁니다</h2>
+          <p>사람을 돌보는 일을 네 방향에서 공부하고 있습니다. 상담심리에서는 듣는 법을, 암환자 간호와 요양보호에서는 곁에서 관찰하고 기록하는 법과 일상의 존엄을 지키는 법을, 식품영양에서는 먹는 일을 설계하는 법을 배웁니다. 이 배움을 경험에 비추어 연구하고, 새로운 아이디어로 바꿔 실생활에서 쓸 수 있는 방법을 찾아갑니다.</p>
+          <p>암 환자의 보호자로 식사와 기록을 챙기며, 정보가 많다고 도움이 되는 것은 아니라는 걸 알게 되었습니다. 지친 사람에게는 한눈에 읽히고 다음 한 걸음이 보이는 정리가 필요했습니다.</p>
+          <p>요리, 건축, 디자인, 미술을 좋아하는 이유도 같습니다. 재료와 공간과 여백이 사람의 하루를 바꾸는 방식에 마음이 갑니다. 이 페이지는 배운 것을 쌓아 두는 아카이브이자, 웹으로 정리하는 법을 익히는 첫 결과물입니다.</p>
+        </div>
+      </div>
     </section>
 
-    <section id="skills" aria-labelledby="skills-title">
-      <h2 id="skills-title">Skills</h2>
-      <ul>
-        <li>HTML</li>
-        <li>CSS</li>
-        <li>JavaScript</li>
-      </ul>
+    <!-- Archive -->
+    <section class="section section-tint" id="archive" aria-labelledby="archive-title">
+      <div class="section-inner">
+        <div class="section-head">
+          <h2 id="archive-title">학습 기록</h2>
+          <p>공부하며 정리한 노트를 분야별로 모았습니다.</p>
+        </div>
+        <div class="filter-bar" id="archive-filters" role="group" aria-label="기록 분야 필터"></div>
+        <p class="result-count" id="archive-count" role="status" aria-live="polite"></p>
+        <div class="archive-list" id="archive-list"></div>
+        <p class="notice">학습 기록이며 의료 조언이 아닙니다. 상담, 돌봄 관련 내용은 특정 개인과 무관한 일반화된 학습 내용입니다.</p>
+      </div>
     </section>
 
-    <section id="projects" aria-labelledby="projects-title">
-      <h2 id="projects-title">Projects</h2>
-      <!-- main.js가 GitHub API 결과를 여기에 그립니다. -->
-      <div id="project-list" aria-live="polite"></div>
+    <!-- Skills -->
+    <section class="section" id="skills" aria-labelledby="skills-title">
+      <div class="section-inner">
+        <div class="section-head">
+          <h2 id="skills-title">할 수 있는 일</h2>
+          <p>돌봄에서 익힌 태도를 웹 만들기에 옮기는 중입니다.</p>
+        </div>
+        <div class="skills-grid">
+          <article class="skills-block">
+            <h3>돌봄과 정리</h3>
+            <ul class="skill-list">
+              <li><strong>경청과 질문</strong><span>말하는 사람의 속도에 맞춰 듣고 되묻기</span></li>
+              <li><strong>관찰과 기록</strong><span>본 것과 해석한 것을 나눠서 적기</span></li>
+              <li><strong>식단 구성</strong><span>영양 균형과 먹는 즐거움을 함께 보기</span></li>
+              <li><strong>쉽게 풀어쓰기</strong><span>어려운 정보를 한눈에 읽히게 정리하기</span></li>
+            </ul>
+          </article>
+          <article class="skills-block">
+            <h3>웹 개발</h3>
+            <ul class="skill-list">
+              <li><strong>HTML</strong><span>시맨틱 태그와 접근성을 고려한 구조</span></li>
+              <li><strong>CSS</strong><span>Flexbox, Grid, 반응형, 다크 모드</span></li>
+              <li><strong>JavaScript</strong><span>DOM 조작, 이벤트, fetch와 async/await</span></li>
+              <li><strong>Git과 GitHub</strong><span>버전 관리와 GitHub Pages 배포</span></li>
+            </ul>
+          </article>
+        </div>
+      </div>
     </section>
 
-    <section id="contact" aria-labelledby="contact-title">
-      <h2 id="contact-title">Contact</h2>
-      <form id="contact-form" novalidate>
-        <label for="name">이름</label>
-        <input type="text" id="name" name="name" autocomplete="name" required aria-describedby="name-error">
-        <p class="error" id="name-error"></p>
+    <!-- Projects -->
+    <section class="section section-tint" id="projects" aria-labelledby="projects-title">
+      <div class="section-inner">
+        <div class="section-head">
+          <h2 id="projects-title">프로젝트</h2>
+          <p>GitHub에 올린 저장소를 불러와 보여줍니다.</p>
+        </div>
+        <div class="filter-bar" id="project-filters" role="group" aria-label="프로젝트 언어 필터"></div>
+        <div class="project-area" id="project-area" aria-live="polite"></div>
+      </div>
+    </section>
 
-        <label for="email">이메일</label>
-        <input type="email" id="email" name="email" autocomplete="email" required aria-describedby="email-error">
-        <p class="error" id="email-error"></p>
-
-        <label for="message">메시지</label>
-        <textarea id="message" name="message" rows="5" required aria-describedby="message-error"></textarea>
-        <p class="error" id="message-error"></p>
-
-        <button type="submit">보내기</button>
-        <p class="notice">연습용 폼이라 실제로 전송되지는 않습니다.</p>
-        <p id="form-success" role="status"></p>
-      </form>
+    <!-- Contact -->
+    <section class="section" id="contact" aria-labelledby="contact-title">
+      <div class="section-inner contact-grid">
+        <div class="contact-intro reveal">
+          <h2 id="contact-title">이야기 나눠요</h2>
+          <p>공부 모임, 협업, 피드백 모두 환영합니다. 남겨 주신 메시지는 직접 읽고 답하겠습니다.</p>
+        </div>
+        <form class="contact-form reveal" id="contact-form" novalidate>
+          <div class="field">
+            <label for="name">이름</label>
+            <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error">
+            <p class="field-error" id="name-error"></p>
+          </div>
+          <div class="field">
+            <label for="email">이메일</label>
+            <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
+            <p class="field-error" id="email-error"></p>
+          </div>
+          <div class="field">
+            <label for="message">메시지</label>
+            <textarea id="message" name="message" rows="5" required aria-describedby="message-error"></textarea>
+            <p class="field-error" id="message-error"></p>
+          </div>
+          <button class="btn btn-primary" type="submit">메시지 보내기</button>
+          <p class="form-success" id="form-success" role="status" aria-live="polite"></p>
+        </form>
+      </div>
     </section>
   </main>
 
-  <button type="button" id="to-top" aria-label="맨 위로">↑</button>
-
-  <footer>
-    <p>© 2026 KONG MISOON</p>
-    <a href="https://github.com/kongmisoon" target="_blank" rel="noopener">GitHub</a>
+  <footer class="site-footer">
+    <div class="section-inner footer-inner">
+      <p>&copy; <span id="year">2026</span> Kongmisoon. 학습 기록이며 의료 조언이 아닙니다.</p>
+      <ul class="footer-links">
+        <li><a href="https://github.com/Kongmisoon" target="_blank" rel="noopener noreferrer">GitHub</a></li>
+      </ul>
+    </div>
+    <details class="section-inner credits">
+      <summary>사진 출처</summary>
+      <ul class="credits-list" id="credits-list"></ul>
+    </details>
   </footer>
+
+  <button class="scroll-top" type="button" aria-label="맨 위로 이동">&uarr;</button>
 </body>
 </html>
