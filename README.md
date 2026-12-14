@@ -10,9 +10,7 @@
 
 | 데스크톱 | 모바일 | 다크 모드 |
 | --- | --- | --- |
-| `images/screenshot-desktop.png` | `images/screenshot-mobile.png` | `images/screenshot-dark.png` |
-
-(배포 후 캡처해서 `images/`에 넣고 위 파일명을 연결하세요.)
+| ![데스크톱 화면](images/screenshot-desktop.png) | ![모바일 화면](images/screenshot-mobile.png) | ![다크 모드 화면](images/screenshot-dark.png) |
 
 ## 사용 기술
 
