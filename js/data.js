@@ -105,9 +105,9 @@ const ARCHIVE_ENTRIES = [
     credit: { author: 'B137', license: 'CC0', url: 'https://commons.wikimedia.org/wiki/File:Nutrition_Facts_label_with_94%25_saturated_fat_per_serving.jpg' },
     category: 'food',
     date: '2026.12',
-    title: '영양성분표 읽는 순서',
-    summary: '1회 제공량을 먼저 확인하고, 그다음 나트륨, 당류, 포화지방 순서로 보는 습관을 정리했다. 숫자보다 비교가 중요하다는 메모.',
-    tags: ['영양표시', '식품 선택'],
+    title: '건강한 식재료 챙기기: 성분표 분석, 칼로리 계산, 영양 밸런스 식단',
+    summary: '장보기부터 식단까지 한 흐름으로 정리했다. 성분표는 1회 제공량을 먼저 보고 나트륨, 당류, 포화지방 순으로 비교한다. 칼로리는 탄수화물, 단백질, 지방의 그램 수에서 계산하고, 한 끼 접시는 곡류, 단백질, 채소의 균형으로 맞춘다. 일반적인 영양 학습 노트이며 개인별 식사 처방이 아니다.',
+    tags: ['성분표 분석', '칼로리 계산', '영양 밸런스', '식단'],
   },
   {
     id: 6,
