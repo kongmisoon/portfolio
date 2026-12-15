@@ -5,6 +5,8 @@
 
 // ----- 설정값 (README에도 명시) -----
 const GITHUB_USER = 'Kongmisoon';
+// Projects 섹션에서 숨길 저장소 (저장소 자체는 그대로 둔다)
+const HIDDEN_REPOS = new Set(['3-2', '2-3-wedding-webpage', 'cody2-1', '-', 'my-prompt-manager']);
 const NAV_SCROLL_THRESHOLD = 60;    // px: 이상이면 내비 배경 변경
 const SCROLL_TOP_THRESHOLD = 300;   // px: 이상이면 맨 위 버튼 표시
 const REVEAL_THRESHOLD = 0.2;       // Intersection Observer
@@ -311,7 +313,7 @@ const loadProjects = async () => {
       throw error;
     }
     const data = await response.json();
-    projectState.repos = data.filter(({ fork }) => !fork);
+    projectState.repos = data.filter(({ fork, name }) => !fork && !HIDDEN_REPOS.has(name));
     projectState.language = ALL;
     projectState.status = projectState.repos.length ? 'success' : 'empty';
   } catch (error) {
