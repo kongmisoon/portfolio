@@ -216,7 +216,7 @@ const ARCHIVE_ENTRIES = [
 ];
 
 const PROFILE_CREDIT = {
-  author: 'PagesAndPathsPH',
+  author: 'Kate Remmer (studioktr)',
   license: 'CC0',
-  url: 'https://commons.wikimedia.org/wiki/File:Herbal_Tea_03.jpg',
+  url: 'https://commons.wikimedia.org/wiki/File:Man_holding_bread_(Unsplash).jpg',
 };
