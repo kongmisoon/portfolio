@@ -216,7 +216,7 @@ const ARCHIVE_ENTRIES = [
 ];
 
 const PROFILE_CREDIT = {
-  author: 'Ronald Saunders',
-  license: 'CC BY-SA 2.0',
-  url: 'https://commons.wikimedia.org/wiki/File:Flickr_-_ronsaunders47_-_BLOOMS_ON_THE_TABLE._1..jpg',
+  author: 'EDWIN010',
+  license: 'CC0',
+  url: 'https://commons.wikimedia.org/wiki/File:Herbal-tea-for-daily-support.jpg',
 };
