@@ -31,9 +31,9 @@ const ARCHIVE_ENTRIES = [
     credit: { author: 'Radomianin', license: 'CC BY-SA 4.0', url: 'https://commons.wikimedia.org/wiki/File:Dorfkirche_Sanitz_(main_door),_2025-04-20.jpg' },
     category: 'counsel',
     date: '2026.10',
-    title: '비밀보장과 그 한계 정리',
-    summary: '상담 윤리의 기본인 비밀보장 원칙과, 안전 문제가 있을 때 예외가 되는 경우를 사례 없이 개념 중심으로 요약했다.',
-    tags: ['상담 윤리', '비밀보장'],
+    title: '암환우와 보호자의 마음챙김',
+    summary: '아픈 사람과 곁을 지키는 사람 모두에게 필요한 마음 돌봄을 정리했다. 지금 이 순간의 호흡과 감각에 머무는 연습, 감정을 판단하지 않고 알아차리기, 보호자가 스스로를 돌보는 방법을 개념 중심으로 요약했다. 학습 노트이며 심리 치료를 대신하지 않는다.',
+    tags: ['마음챙김', '암환우', '보호자 돌봄'],
   },
   {
     id: 3,
