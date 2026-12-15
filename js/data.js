@@ -216,7 +216,7 @@ const ARCHIVE_ENTRIES = [
 ];
 
 const PROFILE_CREDIT = {
-  author: 'Kate Remmer (studioktr)',
+  author: 'EDWIN010',
   license: 'CC0',
-  url: 'https://commons.wikimedia.org/wiki/File:Man_holding_bread_(Unsplash).jpg',
+  url: 'https://commons.wikimedia.org/wiki/File:Herbal-tea-for-daily-support.jpg',
 };
