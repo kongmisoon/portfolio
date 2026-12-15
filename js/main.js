@@ -154,12 +154,12 @@ if ('IntersectionObserver' in window) {
 const archiveFilters = $('#archive-filters');
 const archiveList = $('#archive-list');
 const archiveCount = $('#archive-count');
-const archiveState = { category: 'all' };
+const archiveState = { category: 'all', openId: null };
 
 const categoryLabel = (id) => CATEGORIES.find((c) => c.id === id)?.label ?? id;
 
-const archiveCardHTML = ({ category, date, title, summary, tags, image, imageAlt }) => `
-  <article class="archive-card" data-category="${escapeHTML(category)}">
+const archiveCardHTML = ({ id, category, date, title, summary, tags, image, imageAlt, detail }) => `
+  <article class="archive-card${detail ? ' has-detail' : ''}" data-category="${escapeHTML(category)}"${detail ? ` data-id="${id}"` : ''}>
     <div class="archive-thumb">
       ${image
         ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(imageAlt ?? title)}" loading="lazy">`
@@ -175,6 +175,7 @@ const archiveCardHTML = ({ category, date, title, summary, tags, image, imageAlt
       <ul class="tag-list">
         ${tags.map((tag) => `<li class="tag">#${escapeHTML(tag)}</li>`).join('')}
       </ul>
+      ${detail ? `<button class="archive-more" type="button" data-id="${id}" aria-haspopup="dialog">주제별 정리 보기</button>` : ''}
     </div>
   </article>`;
 
@@ -205,9 +206,67 @@ archiveFilters.addEventListener('click', (event) => {
 });
 renderArchive();
 
+// 주제별 정리: 카드 클릭 -> archiveState.openId -> renderArchiveDetail
+const archiveDialog = $('#archive-dialog');
+const archiveDialogBody = $('#archive-dialog-body');
+let lastOpener = null;
+
+const detailHTML = ({ title, category, detail: { intro, sections, sources, note } }) => `
+  <header class="dialog-head">
+    <div>
+      <p class="dialog-cat">${escapeHTML(categoryLabel(category))}</p>
+      <h3 id="archive-dialog-title">${escapeHTML(title)}</h3>
+    </div>
+    <button class="dialog-close" type="button" data-close aria-label="닫기">닫기</button>
+  </header>
+  <p class="dialog-intro">${escapeHTML(intro)}</p>
+  ${sections.map(({ heading, items }) => `
+    <section class="dialog-section">
+      <h4>${escapeHTML(heading)}</h4>
+      <ul>${items.map((item) => `<li>${escapeHTML(item)}</li>`).join('')}</ul>
+    </section>`).join('')}
+  ${sources ? `
+    <section class="dialog-section">
+      <h4>참고한 논문 (PubMed)</h4>
+      <ul>${sources.map(({ label, url }) => `<li><a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(label)}</a></li>`).join('')}</ul>
+    </section>` : ''}
+  <p class="dialog-note">${escapeHTML(note)}</p>`;
+
+const renderArchiveDetail = () => {
+  const entry = ARCHIVE_ENTRIES.find(({ id }) => id === archiveState.openId);
+  if (!entry) {
+    if (archiveDialog.open) archiveDialog.close();
+    return;
+  }
+  archiveDialogBody.innerHTML = detailHTML(entry);
+  if (!archiveDialog.open) archiveDialog.showModal();
+  archiveDialog.scrollTop = 0;
+};
+
+archiveList.addEventListener('click', (event) => {
+  const card = event.target.closest('.archive-card.has-detail');
+  if (!card || event.target.closest('a')) return;
+  lastOpener = card.querySelector('.archive-more');
+  archiveState.openId = Number(card.dataset.id);
+  renderArchiveDetail();
+});
+
+archiveDialog.addEventListener('click', (event) => {
+  // 닫기 버튼, 또는 창 바깥(배경) 클릭
+  if (event.target.closest('[data-close]') || event.target === archiveDialog) {
+    archiveState.openId = null;
+    renderArchiveDetail();
+  }
+});
+
+archiveDialog.addEventListener('close', () => {   // Esc 키로 닫힌 경우도 상태를 맞춘다
+  archiveState.openId = null;
+  lastOpener?.focus();
+});
+
 // 사진 출처 (CC BY, CC BY-SA 라이선스는 작가와 라이선스 표기가 필요하다)
 const creditsList = $('#credits-list');
-creditsList.innerHTML = ARCHIVE_ENTRIES
+creditsList.innerHTML = [{ title: '소개 대표 사진', credit: PROFILE_CREDIT }, ...ARCHIVE_ENTRIES]
   .filter(({ credit }) => credit)
   .map(({ title, credit: { author, license, url } }) => `
     <li>
