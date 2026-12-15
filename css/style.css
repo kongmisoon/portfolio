@@ -112,6 +112,9 @@ a { color: inherit; }
 }
 
 .logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1.25rem;
@@ -119,6 +122,11 @@ a { color: inherit; }
   text-decoration: none;
   color: var(--ink);
 }
+
+.logo-mark { width: 1.9rem; height: 1.9rem; flex: none; }
+.mark-bowl { fill: var(--accent); }
+.mark-person { fill: var(--ink); }
+.mark-line { fill: var(--text); }
 
 .nav-toggle {
   display: inline-flex;

@@ -1,6 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs><clipPath id="c"><circle cx="26" cy="32" r="18"/></clipPath></defs>
-  <circle cx="26" cy="32" r="18" fill="#0F6B57"/>
-  <circle cx="38" cy="32" r="18" fill="#FF6A55"/>
-  <circle cx="38" cy="32" r="18" fill="#17201E" clip-path="url(#c)"/>
+  <style>
+    .b{fill:#ff6a55}.p{fill:#0f6b57}.l{fill:#17201e}
+    @media (prefers-color-scheme: dark){.b{fill:#ff7a66}.p{fill:#5fd0b2}.l{fill:#e7efec}}
+  </style>
+  <path class="b" d="M8 46a15 15 0 0 1 30 0z"/>
+  <circle class="p" cx="48" cy="36" r="10"/>
+  <rect class="l" x="6" y="46" width="52" height="4"/>
 </svg>
