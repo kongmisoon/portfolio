@@ -216,7 +216,7 @@ const ARCHIVE_ENTRIES = [
 ];
 
 const PROFILE_CREDIT = {
-  author: 'EDWIN010',
+  author: 'PagesAndPathsPH',
   license: 'CC0',
-  url: 'https://commons.wikimedia.org/wiki/File:Herbal-tea-for-daily-support.jpg',
+  url: 'https://commons.wikimedia.org/wiki/File:Herbal_Tea_03.jpg',
 };

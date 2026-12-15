@@ -66,7 +66,7 @@ GitHub API는 인증 없이 시간당 60회까지 호출할 수 있으니, 짧�
 - Archive 사진은 Wikimedia Commons에서 가져왔고(CC BY, CC BY-SA, CC0, 퍼블릭 도메인), 작가와 라이선스는 페이지 푸터의 "사진 출처"에 표시됩니다. 사진을 바꾸면 `credit`도 함께 바꾸세요.
 - Archive 타일에 사진을 넣으려면 `images/archive/`에 사진을 두고 `js/data.js` 항목에 `image`와 `imageAlt`를 추가합니다. 없으면 단색 바탕이 표시됩니다.
 - `js/data.js`의 Archive 항목은 모두 **예시**입니다. 실제 공부한 내용으로 바꾸세요. 상담, 간호, 요양 관련 내용에는 대상자를 식별할 수 있는 정보를 넣지 않습니다.
-- `images/profile.jpg`는 Wikimedia Commons의 허브차 사진(EDWIN010, CC0)입니다. 본인 사진으로 바꾸면 `index.html`의 `alt`와 `js/data.js`의 `PROFILE_CREDIT`도 함께 수정하세요.
+- `images/profile.jpg`는 Wikimedia Commons의 차 한 잔 사진(PagesAndPathsPH, CC0)입니다. 본인 사진으로 바꾸면 `index.html`의 `alt`와 `js/data.js`의 `PROFILE_CREDIT`도 함께 수정하세요.
 - 암환자 간호와 항암식단 카드는 `js/data.js`의 `detail`(소개, 주제별 항목, 참고 논문, 안내 문구)을 채우면 클릭 시 상세 창으로 열립니다. 난소암 항목은 PubMed 공개 논문 정리이며 의료 조언이 아닙니다.
 - Contact 폼은 데모입니다. 실제 전송은 Formspree나 EmailJS 연동으로 확장할 수 있습니다.
 - 건강, 영양 내용은 학습 기록이며 의료 조언이 아닙니다.
