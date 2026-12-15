@@ -147,7 +147,22 @@
       <div class="section-inner contact-grid">
         <div class="contact-intro reveal">
           <h2 id="contact-title">이야기 나눠요</h2>
-          <p>공부 모임, 협업, 피드백 모두 환영합니다. 남겨 주신 메시지는 직접 읽고 답하겠습니다.</p>
+          <p>공부 모임, 협업, 피드백 모두 환영합니다. 아래 주제도 편하게 문의해 주세요. 남겨 주신 메시지는 직접 읽고 답하겠습니다.</p>
+          <ul class="inquiry-list">
+            <li>
+              <h3>환우와 보호자의 심리상담, 마음챙김</h3>
+              <p>아픈 사람과 곁을 지키는 사람이 각자의 마음을 돌보는 방법을 함께 이야기합니다.</p>
+            </li>
+            <li>
+              <h3>식단상담</h3>
+              <p>치료 중 식사가 어려울 때 먹을 수 있는 식탁을 함께 고민합니다.</p>
+            </li>
+            <li>
+              <h3>항암음식 시연과 강습</h3>
+              <p>환우와 가족이 함께 따라 할 수 있는 요리 시연과 강습 문의를 받습니다.</p>
+            </li>
+          </ul>
+          <p class="inquiry-note">공부와 경험을 바탕으로 나누는 이야기이며, 의료 행위와 전문 심리치료를 대신하지 않습니다. 치료와 증상은 담당 의료진과, 식사 제한은 의료진과 영양사와 먼저 상의해 주세요.</p>
         </div>
         <form class="contact-form reveal" id="contact-form" novalidate>
           <div class="field">
@@ -159,6 +174,17 @@
             <label for="email">이메일</label>
             <input id="email" name="email" type="email" autocomplete="email" required aria-describedby="email-error">
             <p class="field-error" id="email-error"></p>
+          </div>
+          <div class="field">
+            <label for="topic">문의 종류</label>
+            <select id="topic" name="topic" required aria-describedby="topic-error">
+              <option value="">선택해 주세요</option>
+              <option value="mind">환우와 보호자의 심리상담, 마음챙김</option>
+              <option value="diet">식단상담</option>
+              <option value="class">항암음식 시연과 강습</option>
+              <option value="etc">공부 모임, 협업, 피드백, 기타</option>
+            </select>
+            <p class="field-error" id="topic-error"></p>
           </div>
           <div class="field">
             <label for="message">메시지</label>

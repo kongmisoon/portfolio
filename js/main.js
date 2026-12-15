@@ -402,7 +402,7 @@ loadProjects();
 // ==========================================================
 const form = $('#contact-form');
 const successMessage = $('#form-success');
-const fieldNames = ['name', 'email', 'message'];
+const fieldNames = ['name', 'email', 'topic', 'message'];
 
 const validators = {
   name: (value) => (value.trim() ? '' : '이름을 입력해 주세요.'),
@@ -410,6 +410,7 @@ const validators = {
     if (!value.trim()) return '이메일을 입력해 주세요.';
     return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim()) ? '' : '이메일 형식이 올바르지 않습니다. 예: name@example.com';
   },
+  topic: (value) => (value ? '' : '문의 종류를 선택해 주세요.'),
   message: (value) => (value.trim().length >= 10 ? '' : '메시지는 10자 이상 입력해 주세요.'),
 };
 
@@ -431,13 +432,16 @@ const validateField = (fieldName) => {
 
 fieldNames.forEach((fieldName) => {
   const input = form.elements[fieldName];
-  input.addEventListener('input', () => {
+  // select는 값이 바뀔 때 input 대신 change도 발생하므로 둘 다 같은 흐름으로 처리한다
+  const onChange = () => {
     successMessage.textContent = '';
     if (formState.submitted || formState.touched.has(fieldName)) {
       validateField(fieldName);
       renderFormErrors();
     }
-  });
+  };
+  input.addEventListener('input', onChange);
+  input.addEventListener('change', onChange);
   input.addEventListener('blur', () => {
     formState.touched.add(fieldName);
     validateField(fieldName);
